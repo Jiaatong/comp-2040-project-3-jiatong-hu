@@ -18,4 +18,9 @@ data/
 
 File name:
 Major_Crime_Indicators_Open_Data_-4289692410590149445.csv
+
+## Project Description  
+For this project, I focuse on criminal records in different areas of Toronto. The dataset comes from Toronto Police Service Open Data.   
+This dataset contains crime incident records in Toronto, including date, time, location, offence type, and neighborhood information. 
+It can be used for analyzing crime trends and patterns across Toronto.Such as analyze crime types, crime trends over time, or areas with high crime rates.
   
