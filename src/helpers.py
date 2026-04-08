@@ -76,3 +76,16 @@ def clean_dataset(df):
     df = df.dropna(subset=['lat_wgs84', 'long_wgs84'])
 
     return df
+
+def crimes_by_year(df):
+    """Calculate the total number of crimes for each year.
+
+    Parameters:
+        df (DataFrame)
+
+    Returns:
+        A DataFrame with two columns:
+        'occ_year_g': the year
+        'count': the number of crimes in that year
+    """
+    return df.groupby('occ_year_g').size().reset_index(name='count')
