@@ -27,7 +27,7 @@ def clean_dataset(df):
     # 1. Drop irrelevant columns
     df = df.drop(columns=[
         'OBJECTID', 'REPORT_DATE', 'REPORT_YEAR',
-        'REPORT_MONTH', 'REPORT_DAY', 'REPORT_DOY',
+        'REPORT_MONTH', 'REPORT_DAY', 'REPORT_DOY','location_type',
         'REPORT_DOW', 'REPORT_HOUR', 'DIVISION',
         'UCR_EXT', 'HOOD_158', 'NEIGHBOURHOOD_158',
         'x', 'y'
