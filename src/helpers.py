@@ -1,6 +1,78 @@
 """
-Helper functions for [Your Project Name].
+Helper functions for Toronto Major Crime Indecators Data Analysis Project.
 
 This module contains reusable functions for data cleaning,
 analysis, and visualization.
 """
+
+import pandas as pd
+import numpy as np
+
+def clean_dataset(df):
+    """Clean the raw dataset and return a prepared DataFrame.
+
+    Parameters:
+        df:The raw DataFrame loaded from the CSV file.
+    
+    Returns:
+        A cleaned DataFrame:
+        1. Columns irrelevant to the analysis objective have been removed.
+        2. Column names, categorical data, and date/time formats remain clear and consistent.
+        3. New columns have been generated.
+        4. Missing values ​have been filled or removed.
+        5. Invalid geographic values are identified and removed.(Outlier Check)
+    """
+    df = df.copy()
+
+    # 1. Drop irrelevant columns
+    df = df.drop(columns=[
+        'OBJECTID', 'REPORT_DATE', 'REPORT_YEAR',
+        'REPORT_MONTH', 'REPORT_DAY', 'REPORT_DOY',
+        'REPORT_DOW', 'REPORT_HOUR', 'DIVISION',
+        'UCR_EXT', 'HOOD_158', 'NEIGHBOURHOOD_158',
+        'x', 'y'
+    ], errors='ignore')
+
+    # 2. Drop split time columns (use OCC_DATE instead)
+    df = df.drop(columns=[
+        'OCC_YEAR', 'OCC_MONTH', 'OCC_DAY',
+        'OCC_DOY', 'OCC_DOW'
+    ], errors='ignore')
+
+    # 3. Clean column names
+    df.columns = df.columns.str.strip().str.lower().str.replace(' ', '_')
+
+    # 4. Clean text columns
+    text_cols = df.select_dtypes(include='object').columns
+    for col in text_cols:
+        df[col] = df[col].str.strip().str.lower()
+
+    # 5. Handle datetime
+    df['occ_date'] = pd.to_datetime(df['occ_date'], errors='coerce')
+    df = df.dropna(subset=['occ_date'])
+
+    # 6. Extract time features (Generate new columns)
+    df['occ_year_g'] = df['occ_date'].dt.year
+    df['occ_month_g'] = df['occ_date'].dt.month
+    df['occ_day_g'] = df['occ_date'].dt.day
+    df['occ_dow_g'] = df['occ_date'].dt.dayofweek
+    df['occ_doy_g'] = df['occ_date'].dt.dayofyear
+
+    # 7. Reorder columns
+    time_cols = ['occ_date','occ_year_g', 'occ_month_g', 'occ_day_g','occ_dow_g','occ_doy_g','occ_hour']
+    location_cols = ['long_wgs84', 'lat_wgs84']
+    unique_id_col = ['event_unique_id']
+    other_cols = [col for col in df.columns if col not in time_cols + location_cols + unique_id_col]
+    df = df[unique_id_col + time_cols + other_cols + location_cols]
+
+    # 8. Fill categorical missing values
+    df['premises_type'] = df['premises_type'].fillna('unknown')
+
+    # 9. Handle invalid geographic values (0 → NaN)
+    df.loc[df['lat_wgs84'] == 0, 'lat_wgs84'] = np.nan
+    df.loc[df['long_wgs84'] == 0, 'long_wgs84'] = np.nan
+
+    # 10. Drop rows with invalid coordinates
+    df = df.dropna(subset=['lat_wgs84', 'long_wgs84'])
+
+    return df
