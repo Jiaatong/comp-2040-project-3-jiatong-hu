@@ -89,4 +89,4 @@ def crimes_by_year(df):
         'occ_year_g': the year
         'count': the number of crimes in that year
     """
-    return df.groupby('occ_year_g').size().reset_index(name='count').sort_values('occ_year_g')
+    return df.groupby('occ_year_g').size().reset_index(name='count').sort_values('count')
