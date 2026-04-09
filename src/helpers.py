@@ -52,6 +52,7 @@ def clean_dataset(df):
     df = df.dropna(subset=['occ_date'])
 
     # 6. Extract time features (Generate new columns)
+    df['occ_date'] = pd.to_datetime(df['occ_date']).dt.normalize()
     df['occ_year_g'] = df['occ_date'].dt.year
     df['occ_month_g'] = df['occ_date'].dt.month
     df['occ_day_g'] = df['occ_date'].dt.day
