@@ -4,7 +4,7 @@ Helper functions for Toronto Major Crime Indecators Data Analysis Project.
 This module contains reusable functions for data cleaning,
 analysis, and visualization.
 """
-
+# ------------Data Cleaning---------------------------------
 import pandas as pd
 import numpy as np
 
@@ -78,6 +78,7 @@ def clean_dataset(df):
 
     return df
 
+# ---------Group Function-----------------------
 def crimes_by_year(df):
     """Calculate the total number of crimes for each year.
 
@@ -91,7 +92,53 @@ def crimes_by_year(df):
     """
     return df.groupby('occ_year_g').size().reset_index(name='count').sort_values('count')
 
-# ----------Plot Chart----------------------
+# ---------Pivot Table----------------------------------
+def create_pivot_table(
+    df,
+    index_col,
+    columns_col,
+    values_col=None,
+    aggfunc='size',
+    fill_value=0,
+    sort=True
+):
+    """
+    Create a flexible pivot table
+    
+    Parameters:
+        df (DataFrame)
+        index_col (str)
+        columns_col (str)
+        values_col (str or None): column to aggregate (None for count)
+        aggfunc: aggregation method (e.g., 'size', 'sum', 'mean')
+        fill_value
+        sort (bool)
+    
+    Returns:
+        DataFrame
+    """
+    if aggfunc == 'size':
+        pivot = df.pivot_table(
+            index=index_col,
+            columns=columns_col,
+            aggfunc='size',
+            fill_value=fill_value
+        )
+    else:
+        pivot = df.pivot_table(
+            index=index_col,
+            columns=columns_col,
+            values=values_col,
+            aggfunc=aggfunc,
+            fill_value=fill_value
+        )
+
+    if sort:
+        pivot = pivot.loc[pivot.sum(axis=1).sort_values(ascending=False).index]
+
+    return pivot
+
+# ----------Plot Chart----------------------------------
 
 import matplotlib.pyplot as plt
 
