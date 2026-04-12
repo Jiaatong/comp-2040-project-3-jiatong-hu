@@ -90,3 +90,69 @@ def crimes_by_year(df):
         'count': the number of crimes in that year
     """
     return df.groupby('occ_year_g').size().reset_index(name='count').sort_values('count')
+
+# ----------Plot Chart----------------------
+
+import matplotlib.pyplot as plt
+
+def plot_stacked_bar(
+    data,
+    title=None,
+    xlabel=None,
+    ylabel=None,
+    legend_title=None,
+    figsize=(10,6),
+    rotate_xticks=True,
+    show=True
+):
+    """
+    Generic stacked bar chart function (reusable)
+
+    Parameters:
+        data (DataFrame): pivot table
+        title: chart title
+        xlabel: x-axis label
+        ylabel: y-axis label
+        legend_title: legend title
+        figsize: figure size
+        rotate_xticks (bool): rotate x labels
+        show (bool): whether to display plot
+
+    Returns:
+        fig, ax
+    """
+    fig, ax = plt.subplots(figsize=figsize)
+
+    # plot
+    data.plot(
+        kind='bar',
+        stacked=True,
+        ax=ax
+    )
+
+    # labels
+    if title:
+        ax.set_title(title)
+    if xlabel:
+        ax.set_xlabel(xlabel)
+    if ylabel:
+        ax.set_ylabel(ylabel)
+
+    # x ticks
+    if rotate_xticks:
+        ax.tick_params(axis='x', rotation=45)
+        for label in ax.get_xticklabels():
+            label.set_ha('right')
+
+    # legend
+    if legend_title:
+        ax.legend(title=legend_title)
+    else:
+        ax.legend()
+
+    fig.tight_layout()
+
+    if show:
+        plt.show()
+
+    return fig, ax
