@@ -199,7 +199,7 @@ def plot_stacked_bar(
 
     fig.tight_layout()
 
-    if show:
-        plt.show()
+
+    plt.show()
 
     return fig, ax
