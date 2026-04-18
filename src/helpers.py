@@ -287,3 +287,51 @@ def plot_stacked_bar(
     plt.show()
 
     return fig, ax
+
+# ============Catgorical Data Encoder============================
+import pandas as pd
+from sklearn.preprocessing import OneHotEncoder
+
+def ohe_preprocess(train_df, val_df, test_df, cat_columns):
+    """Perform One-Hot Encoding on categorical columns and return processed datasets.
+    
+    Parameters:
+    train_df, val_df, test_df: input datasets(already splitted)
+    cat_columns: list of categorical columns to encode
+    
+    Returns:
+    train_final, val_final, test_final dataset
+    """
+    
+    # 1. Fit encoder on training data only
+    encoder = OneHotEncoder(sparse_output=False, handle_unknown="ignore")
+    encoder.fit(train_df[cat_columns])
+    
+    # 2. Transform datasets
+    X_train_encoded = encoder.transform(train_df[cat_columns])
+    X_val_encoded   = encoder.transform(val_df[cat_columns])
+    X_test_encoded  = encoder.transform(test_df[cat_columns])
+    
+    # 3. Create DataFrames with feature names
+    feature_names = encoder.get_feature_names_out(cat_columns)
+    
+    X_train_encoded_df = pd.DataFrame(X_train_encoded, columns=feature_names)
+    X_val_encoded_df   = pd.DataFrame(X_val_encoded, columns=feature_names)
+    X_test_encoded_df  = pd.DataFrame(X_test_encoded, columns=feature_names)
+    
+    # 4. Reset index to avoid mismatch issues
+    train_df = train_df.reset_index(drop=True)
+    val_df   = val_df.reset_index(drop=True)
+    test_df  = test_df.reset_index(drop=True)
+    
+    # 5. Drop original categorical columns
+    train_base = train_df.drop(columns=cat_columns)
+    val_base   = val_df.drop(columns=cat_columns)
+    test_base  = test_df.drop(columns=cat_columns)
+    
+    # 6. Concatenate
+    train_final = pd.concat([train_base, X_train_encoded_df], axis=1)
+    val_final   = pd.concat([val_base, X_val_encoded_df], axis=1)
+    test_final  = pd.concat([test_base, X_test_encoded_df], axis=1)
+    
+    return train_final, val_final, test_final, encoder
