@@ -14,7 +14,6 @@ def clean_dataset(
     datetime_col=None,
     categorical_fill=None,
     geo_cols=None,
-    id_cols=None
 ):
     """General data cleaning function.
 
