@@ -11,7 +11,7 @@ import numpy as np
 def clean_dataset(
     df,
     drop_cols=None,
-    datetime_col=None,
+   # datetime_col=None,
     categorical_fill=None,
     geo_cols=None,
 ):
@@ -21,14 +21,10 @@ def clean_dataset(
     df : DataFrame
     drop_cols : list, 
         Columns to drop
-    datetime_col : str
-        Name of datetime column
     categorical_fill : dict
         Example: {'premises_type': 'unknown'}
     geo_cols : list
         ['lat', 'long']
-    id_cols : list
-        ID columns to keep at front
 
     Returns:
     Cleaned DataFrame:
@@ -83,7 +79,7 @@ def clean_dataset(
 
         df = df.dropna(subset=geo_cols)
 
-    # 7. Reorder columns (optional)
+    # 7. Reorder columns
     time_cols = ['occ_date','occ_year_g', 'occ_month_g', 'occ_day_g','occ_dow_g','occ_doy_g','occ_hour']
     location_cols = ['long_wgs84', 'lat_wgs84']
     unique_id_col = ['event_unique_id']
